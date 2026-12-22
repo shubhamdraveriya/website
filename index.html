@@ -3,244 +3,173 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shubham Draveriya | RTL and embedded systems engineer</title>
   <meta name="author" content="Shubham Draveriya" />
   <meta name="robots" content="index, follow" />
-  <meta name="description" content="Shubham Draveriya: RTL design and embedded systems engineer building RISC-V processors in Verilog and bringing them up on FPGA." />
-  <meta name="theme-color" content="#15172b" />
-  <title>Shubham Draveriya | RTL + Embedded Systems</title>
+  <meta name="description" content="Shubham Draveriya designs RISC-V processors in Verilog. Step through a real simulation of the five-stage RV32I core, cycle by cycle." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Shubham Draveriya, RTL and embedded systems engineer" />
+  <meta property="og:description" content="Step through a real simulation of a five-stage RV32I core, cycle by cycle." />
+  <meta name="theme-color" content="#dcdde1" />
   <link rel="icon" href="images/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" />
   <link rel="stylesheet" href="assets/css/main.css" />
-  <script>document.documentElement.classList.add("js");</script>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./assets/vendor/three/three.module.min.js",
-        "three/addons/": "./assets/vendor/three/addons/"
-      }
-    }
-  </script>
+  <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
+  <script type="module" src="assets/js/site.js"></script>
 </head>
 <body>
-  <a class="skip" href="#about">Skip to content</a>
-
-  <canvas id="stage" aria-hidden="true"></canvas>
-  <div class="scrim" aria-hidden="true"></div>
-
-  <div class="boot" aria-hidden="true">
-    <p>Powering up the die</p>
-    <span class="boot-line"></span>
-  </div>
+  <a class="skip" href="#core">Skip to content</a>
 
   <header class="bar">
     <a class="mark" href="#top">Shubham Draveriya</a>
-    <nav class="nav" aria-label="Sections">
+    <nav aria-label="Sections">
+      <a href="#core">The core</a>
+      <a href="#bench">On the bench</a>
       <a href="#about">About</a>
-      <a href="#rv32i">RV32I core</a>
-      <a href="#work">On the bench</a>
-      <a href="#skills">Skills</a>
       <a href="#contact">Contact</a>
     </nav>
-    <a class="btn btn-ghost btn-small" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Resume</a>
-    <span class="bar-progress" aria-hidden="true"></span>
+    <a class="btn small" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Resume</a>
   </header>
 
-  <!-- Depth gauge: where you are in the chip stack -->
-  <nav class="gauge" aria-label="Chip layers">
-    <span class="gauge-track" aria-hidden="true"><span class="gauge-dot"></span></span>
-    <ol>
-      <li><a href="#top">Lid</a></li>
-      <li><a href="#about">Package</a></li>
-      <li><a href="#rv32i">Die</a></li>
-      <li><a href="#work">Metal stack</a></li>
-      <li><a href="#skills">Silicon</a></li>
-      <li><a href="#contact">Power on</a></li>
-    </ol>
-  </nav>
-
   <main>
-    <section id="top" class="layer hero" data-bg="#15172b" style="--sec: #15172b">
-      <div class="content">
-        <h1 class="name"><span>Shubham</span> <span>Draveriya</span></h1>
-        <p class="role">RTL design and embedded systems engineer</p>
-        <p class="lede">
-          I build RISC-V processors in Verilog, debug them waveform by waveform,
-          and bring them up on FPGA boards. Keep scrolling and I'll take the chip apart for you.
-        </p>
-        <div class="actions">
-          <a class="btn" href="#rv32i">See the RV32I core</a>
-          <a class="btn btn-ghost" href="https://github.com/shubhamdraveriya" target="_blank" rel="noreferrer">GitHub profile</a>
+    <section class="stage" id="top" aria-label="Introduction">
+      <div class="rail" aria-hidden="true">
+        <div class="view">
+          <canvas id="chip"></canvas>
+          <div class="tags" id="tags"></div>
         </div>
       </div>
-      <p class="cue" aria-hidden="true"><span></span>Scroll to lift the lid</p>
-    </section>
 
-    <section id="about" class="layer about" data-bg="#1b1c36" style="--sec: #1b1c36">
-      <div class="content panel">
-        <h2 class="stretch">I like hardware that has to work the first time.</h2>
-        <p>
-          I'm an M.Tech VLSI student working on frontend VLSI, RTL design and embedded systems:
-          CPU microarchitecture, RISC-V processors, FPGA-based systems and the low-level
-          seam where hardware meets software.
-        </p>
-        <p>
-          The part I enjoy most is bring-up. Writing the Verilog, running assembly on a core I built,
-          staring at waveforms until the bug gives itself away, then fixing it for real.
-        </p>
-        <dl class="facts">
-          <div><dt>Studying</dt><dd>M.Tech, VLSI design</dd></div>
-          <div><dt>Main areas</dt><dd>RTL design, CPU microarchitecture, verification</dd></div>
-          <div><dt>Also</dt><dd>FPGA prototyping, hardware–software integration</dd></div>
-          <div><dt>Based in</dt><dd>India</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <section id="rv32i" class="layer rv32i" data-bg="#0d2733" style="--sec: #0d2733">
-      <div class="content panel wide">
-        <h2 class="stretch">A RISC-V core, written from scratch</h2>
-        <p class="intro">
-          A complete RV32I processor in Verilog with its own control logic and datapath,
-          verified by running assembly programs directly on the core and checking every
-          writeback in the waveforms.
-        </p>
-
-        <figure class="pipe">
-          <figcaption>Follow one instruction through the core. The matching block lights up on the die.</figcaption>
-          <div class="pipe-stages" role="group" aria-label="Instruction stages">
-            <button type="button" class="stage" data-stage="0" style="--c: #6fe3e1">Fetch</button>
-            <button type="button" class="stage" data-stage="1" style="--c: #9b8cff">Decode</button>
-            <button type="button" class="stage" data-stage="2" style="--c: #ff7ab6">Execute</button>
-            <button type="button" class="stage" data-stage="3" style="--c: #f2c14e">Memory</button>
-            <button type="button" class="stage" data-stage="4" style="--c: #7cf29a">Writeback</button>
-          </div>
-          <p class="pipe-note" aria-live="polite">The program counter drives instruction memory and a 32-bit instruction comes back.</p>
-        </figure>
-
-        <div class="cols">
-          <div>
-            <h3>Built</h3>
-            <ul>
-              <li>Instruction fetch, decode, ALU, register file and writeback</li>
-              <li>Control flow for branches, jumps and program termination</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Debugged</h3>
-            <ul>
-              <li>Register writeback integrity across instruction classes</li>
-              <li>Control-flow hazards, traced through waveform timing</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Tools</h3>
-            <ul>
-              <li>Verilog HDL</li>
-              <li>Icarus Verilog</li>
-              <li>GTKWave</li>
-              <li>RISC-V assembly</li>
-            </ul>
-          </div>
+      <div class="step hero">
+        <div class="copy">
+          <h1>Shubham Draveriya</h1>
+          <p class="lede">I design RISC-V processors in Verilog, debug them waveform by waveform, and bring them up on FPGA boards.</p>
+          <p class="actions">
+            <a class="btn solid" href="#core">Step through my core</a>
+            <a class="btn" href="https://github.com/shubhamdraveriya" target="_blank" rel="noreferrer">GitHub</a>
+          </p>
         </div>
-
-        <a class="btn" href="https://github.com/shubhamdraveriya/RISC-V" target="_blank" rel="noreferrer">Source on GitHub</a>
+      </div>
+      <div class="step">
+        <div class="copy">
+          <h2>Lift the lid</h2>
+          <p>Prototype chips come back in ceramic packages like this one, with gold bond wires running from the package to the die.</p>
+          <p class="note">The package is a 3D illustration. My core is Verilog, and hasn't been taped out.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="copy">
+          <h2>Every block is a Verilog module</h2>
+          <p>The core is split across 16 files. The main ones are marked on the die, from instruction memory to the unit that forwards results between stages.</p>
+          <p class="note">Block sizes are illustrative.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="copy">
+          <h2>Then come the wires</h2>
+          <p>Copper layers route in alternating directions and connect through vias. A signal has one clock period to make the trip, which is why pipeline stages exist.</p>
+        </div>
       </div>
     </section>
 
-    <section id="work" class="layer work" data-bg="#2a1811" style="--sec: #2a1811">
-      <div class="content panel wide">
-        <h2 class="stretch">On the bench right now</h2>
-        <ul class="bench">
-          <li>
-            <div class="bench-head">
-              <h3>Pipelined RISC-V core</h3>
-              <span class="status" style="--s: #f2c14e">In progress</span>
-            </div>
-            <p>Taking the RV32I design to a pipeline: stages, forwarding and stall control, while tracking data hazards, flush behaviour and timing closure.</p>
-            <p class="tools">Verilog HDL, GTKWave, FPGA prototyping</p>
-          </li>
-          <li>
-            <div class="bench-head">
-              <h3>AXI4-Lite interface</h3>
-              <span class="status" style="--s: #e3995b">Spec done, building</span>
-            </div>
+    <section class="band core" id="core">
+      <div class="head">
+        <h2>This is my processor, running</h2>
+        <p>A five-stage RV32I core in Verilog. The waveform below is recorded from the real RTL in Icarus Verilog. Pick a program and step the clock.</p>
+      </div>
+
+      <div class="controls">
+        <div class="tabs" id="tabs" role="group" aria-label="Program">
+          <button type="button" data-p="fib">Fibonacci</button>
+          <button type="button" data-p="branch">Branches</button>
+          <button type="button" data-p="load">Load, then use</button>
+        </div>
+        <div class="transport">
+          <button type="button" id="prev" aria-label="Previous cycle">&#8592;</button>
+          <button type="button" id="play">Play</button>
+          <button type="button" id="next" aria-label="Next cycle">&#8594;</button>
+          <input type="range" id="seek" min="0" value="0" aria-label="Clock cycle" />
+          <output id="count" for="seek"></output>
+        </div>
+      </div>
+      <p class="blurb" id="blurb"></p>
+
+      <div class="wave" id="wave" aria-hidden="true">
+        <div class="rows"><span>clk</span><span>Fetch</span><span>Decode</span><span>Execute</span><span>Memory</span><span>Writeback</span></div>
+        <div class="trace" id="trace"></div>
+      </div>
+
+      <p class="say" id="say"></p>
+
+      <div class="panels">
+        <div class="path"><div class="scroll" id="path" tabindex="0" role="group" aria-label="Datapath at this cycle"></div></div>
+        <div class="list" id="list" tabindex="0" role="group" aria-label="Program listing"></div>
+        <table class="regs" id="regs"><caption>Registers</caption><tbody></tbody></table>
+      </div>
+
+      <dl class="nums" id="nums"></dl>
+      <p class="source">
+        <a class="btn solid" href="https://github.com/shubhamdraveriya/RISC-V" target="_blank" rel="noreferrer">Read the Verilog</a>
+        <span>Written in Verilog-2001, simulated with Icarus Verilog, debugged in GTKWave. Trace recorded from commit <a id="commit" href="https://github.com/shubhamdraveriya/RISC-V" target="_blank" rel="noreferrer"></a>.</span>
+      </p>
+    </section>
+
+    <section class="band bench" id="bench">
+      <h2>On the bench right now</h2>
+      <ul>
+        <li>
+          <svg data-w="clk:0101010101010101|mem_read:0011000000110000|stall:0000000000110000" aria-hidden="true"></svg>
+          <div>
+            <h3>Pipeline hazards and timing closure</h3>
+            <p>Hardening the five-stage core: forwarding and stall control, data hazards, flush behaviour, then timing closure.</p>
+            <p class="meta"><b>In progress</b> Verilog, GTKWave, FPGA prototyping</p>
+          </div>
+        </li>
+        <li>
+          <svg data-w="ACLK:0101010101010101|VALID:0011111100111100|READY:0000001100001100" aria-hidden="true"></svg>
+          <div>
+            <h3>AXI4-Lite interface</h3>
             <p>Handshake logic and address decoding for a register-mapped interface, with a close eye on latency, backpressure and timing edges.</p>
-            <p class="tools">Verilog HDL, simulation testbenches</p>
-          </li>
-          <li>
-            <div class="bench-head">
-              <h3>FPGA and embedded projects</h3>
-              <span class="status" style="--s: #f2c14e">In progress</span>
-            </div>
+            <p class="meta"><b>Spec done, building</b> Verilog, simulation testbenches</p>
+          </div>
+        </li>
+        <li>
+          <svg data-w="CS:1100000000000011|SCLK:0001010101010000|MOSI:0011110011000000" aria-hidden="true"></svg>
+          <div>
+            <h3>FPGA and embedded projects</h3>
             <p>Bringing several boards online and validating peripherals, then writing embedded firmware and drivers and chasing real-time issues.</p>
-            <p class="tools">FPGA toolchains, embedded C, logic analyzers</p>
-          </li>
-        </ul>
-      </div>
+            <p class="meta"><b>In progress</b> FPGA toolchains, embedded C, logic analyzers</p>
+          </div>
+        </li>
+      </ul>
     </section>
 
-    <section id="skills" class="layer skills" data-bg="#1d1235" style="--sec: #1d1235">
-      <div class="content panel wide">
-        <h2 class="stretch">The lab stack</h2>
-        <div class="kit">
-          <div>
-            <h3>RTL and verification</h3>
-            <ul>
-              <li>Verilog and SystemVerilog</li>
-              <li>Testbench development</li>
-              <li>Timing analysis and waveform debug</li>
-            </ul>
-          </div>
-          <div>
-            <h3>CPU and microarchitecture</h3>
-            <ul>
-              <li>RISC-V ISA implementation</li>
-              <li>Control and datapath design</li>
-              <li>Pipeline and hazard analysis</li>
-            </ul>
-          </div>
-          <div>
-            <h3>FPGA and embedded</h3>
-            <ul>
-              <li>FPGA bring-up</li>
-              <li>Embedded C and assembly</li>
-              <li>Hardware–software co-design</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Tools</h3>
-            <ul>
-              <li>Icarus Verilog</li>
-              <li>GTKWave</li>
-              <li>Logic analyzers</li>
-            </ul>
-          </div>
-        </div>
+    <section class="band about" id="about">
+      <div>
+        <h2>I like hardware that has to work the first time</h2>
+        <p>I'm an M.Tech VLSI student in India, working on RTL design, CPU microarchitecture and the low-level seam where hardware meets software.</p>
+        <p>The part I enjoy most is bring-up: writing the Verilog, running assembly on a core I built, staring at waveforms until the bug gives itself away, then fixing it for real.</p>
       </div>
+      <dl>
+        <div><dt>RTL and verification</dt><dd>Verilog and SystemVerilog, testbench development, timing analysis, waveform debug</dd></div>
+        <div><dt>CPU design</dt><dd>RISC-V ISA implementation, control and datapath, pipeline and hazard analysis</dd></div>
+        <div><dt>FPGA and embedded</dt><dd>FPGA bring-up, embedded C and assembly, hardware&#8211;software co-design</dd></div>
+        <div><dt>Tools</dt><dd>Icarus Verilog, GTKWave, logic analyzers</dd></div>
+      </dl>
     </section>
 
-    <section id="contact" class="layer contact" data-bg="#e9b949" style="--sec: #e9b949">
-      <div class="content">
-        <h2 class="stretch">Hiring for RTL, verification or bring-up work? Let's talk.</h2>
-        <p>I'm open to internships, full-time roles and collaborations on processor design and FPGA projects.</p>
-        <div class="actions">
-          <a class="btn" href="mailto:shubham@example.com">Email me</a>
-          <a class="btn btn-ghost" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Download resume</a>
-        </div>
-        <ul class="links">
-          <li><a href="https://www.linkedin.com/in/shubham-draveriya" target="_blank" rel="noreferrer">LinkedIn</a></li>
-          <li><a href="https://github.com/shubhamdraveriya" target="_blank" rel="noreferrer">GitHub</a></li>
-        </ul>
-      </div>
-      <footer class="foot">
-        <p>© 2026 Shubham Draveriya. The chip on this page is rendered live with Three.js.</p>
-      </footer>
+    <section class="band contact" id="contact">
+      <h2>Hiring for RTL, verification or bring-up?</h2>
+      <p>I'm open to internships, full-time roles and collaborations on processor design and FPGA projects.</p>
+      <p class="actions">
+        <a class="btn solid" href="https://www.linkedin.com/in/shubham-draveriya" target="_blank" rel="noreferrer">Message me on LinkedIn</a>
+        <a class="btn" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Read my resume</a>
+        <a class="btn" href="https://github.com/shubhamdraveriya" target="_blank" rel="noreferrer">GitHub</a>
+      </p>
+      <footer>&copy; 2026 Shubham Draveriya</footer>
     </section>
   </main>
-
-  <script src="assets/js/site.js"></script>
-  <script type="module" src="assets/js/scene.js"></script>
 </body>
 </html>
