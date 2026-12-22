@@ -467,7 +467,9 @@ export function mount({ canvas, labels, progress, reduce }) {
 
     const L = now.lift;
     lid.position.set(L * 0.5, LID_Y + Math.pow(L, 1.5) * 5.4, -L * 1.1);
-    lid.rotation.set(Math.sin(L * Math.PI) * 0.5, L * 0.25, -Math.sin(L * Math.PI) * 0.14);
+    // Rise first, tilt after: tilting early would push the front edge through the package.
+    const tilt = Math.sin(L * Math.PI) * ease(clamp(L / 0.42));
+    lid.rotation.set(tilt * 0.5, L * 0.25, -tilt * 0.14);
     lid.visible = L < 0.97;
 
     const layerY = (n) => lerp(DIE_TOP - 0.05, DIE_TOP + 0.1 + n * 0.32, now.spread);
@@ -515,7 +517,7 @@ function studio(renderer) {
   };
   room.add(new THREE.Mesh(new THREE.SphereGeometry(30, 24, 16), new THREE.MeshBasicMaterial({ color: "#6d7079", side: THREE.BackSide })));
   box(40, 0.1, 40, [0, -8, 0.01], "#b9bac0");
-  box(9, 6, 0.1, [-5, 11, -6], "#fff8ee", 7);
+  box(9, 6, 0.1, [-5, 11, -6], "#fff8ee", 4.6);
   box(2.2, 12, 0.1, [12, 5, 2], "#eaf1ff", 6);
   box(1.4, 12, 0.1, [-13, 4, 4], "#ffffff", 5);
   box(10, 2, 0.1, [2, 5, 13], "#fff3e4", 2.4);

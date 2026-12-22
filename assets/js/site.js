@@ -6,8 +6,26 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- Chip teardown ----------
 {
   const stage = document.querySelector(".stage");
-  const step = document.querySelector(".step");
-  const progress = () => (scrollY - stage.offsetTop + 64) / step.offsetHeight;
+  const copies = [...stage.querySelectorAll(".copy")];
+  const progress = () => (scrollY - stage.offsetTop + 64) / (stage.offsetHeight / copies.length);
+
+  // On narrow screens the copy sits below the chip, so scrolling it would drag it across the model.
+  // There it stays put and each step fades into the next while the chip moves.
+  const narrow = matchMedia("(max-width: 859px)");
+  const root = document.documentElement;
+  const fade = () => {
+    const pin = narrow.matches && !root.classList.contains("no-scene");
+    root.classList.toggle("pinned", pin);
+    const p = Math.max(0, Math.min(copies.length - 1, progress()));
+    copies.forEach((el, i) => {
+      const o = pin ? Math.max(0, Math.min(1, (0.46 - Math.abs(p - i)) / 0.26)) : 1;
+      el.style.opacity = o;
+      el.style.visibility = o ? "" : "hidden";
+    });
+  };
+  addEventListener("scroll", fade, { passive: true });
+  addEventListener("resize", fade);
+  fade();
   const start = async () => {
     try {
       // The die and lid are drawn with these faces, so wait a moment for them.
@@ -18,7 +36,8 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       mount({ canvas: $("chip"), labels: $("tags"), progress, reduce });
     } catch (err) {
       console.warn("3D scene unavailable:", err);
-      document.documentElement.classList.add("no-scene");
+      root.classList.add("no-scene");
+      fade();
     }
   };
   start();

@@ -167,6 +167,10 @@ button, input { font: inherit; color: inherit; }
   .step, .hero { align-items: flex-end; }
   .step .copy, .hero .copy { width: 100%; max-width: 560px; padding-bottom: 32px; }
   .step:not(.hero) .copy { min-height: 250px; }
+  .pinned .stage { display: grid; height: calc(4 * (100svh - 64px)); }
+  .pinned .step { display: contents; }
+  .pinned .step .copy { grid-area: 1 / 1; align-self: start; position: sticky; top: 64px; display: flex; flex-direction: column; justify-content: flex-end; height: calc(100svh - 64px); margin-inline: var(--pad); width: auto; pointer-events: none; }
+  .pinned .copy a { pointer-events: auto; }
   .head { grid-template-columns: 1fr; }
   .bench li { grid-template-columns: 1fr; }
 }
