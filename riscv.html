@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Five-stage RV32I core | Shubham Draveriya</title>
+  <meta name="author" content="Shubham Draveriya" />
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="Shubham Draveriya designs RISC-V processors in Verilog. Step through a real simulation of the five-stage RV32I core, cycle by cycle." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Five-stage RV32I core by Shubham Draveriya" />
+  <meta property="og:description" content="Step through a real simulation of a five-stage RV32I core, cycle by cycle." />
+  <meta name="theme-color" content="#dcdde1" />
+  <link rel="icon" href="images/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
+  <script type="module" src="assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#core">Skip to content</a>
+
+  <header class="bar">
+    <a class="mark" href="./">Shubham Draveriya</a>
+    <nav aria-label="Pages">
+      <a href="./">Satellite project</a>
+      <a href="#core">The core</a>
+    </nav>
+    <a class="btn small" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Resume</a>
+  </header>
+
+  <main>
+    <section class="stage" id="top" aria-label="Introduction">
+      <div class="rail" aria-hidden="true">
+        <div class="view">
+          <canvas id="chip"></canvas>
+          <div class="tags" id="tags"></div>
+        </div>
+      </div>
+
+      <div class="step hero">
+        <div class="copy">
+          <h1>A RISC&#8209;V core in Verilog</h1>
+          <p class="lede">Five pipeline stages, with forwarding, stalls and branch flushes. Take the chip apart, then step through a real simulation.</p>
+          <p class="actions">
+            <a class="btn solid" href="#core">Step through my core</a>
+            <a class="btn" href="https://github.com/shubhamdraveriya/RISC-V" target="_blank" rel="noreferrer">Source</a>
+          </p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="copy">
+          <h2>Lift the lid</h2>
+          <p>Prototype chips come back in ceramic packages like this one, with gold bond wires running from the package to the die.</p>
+          <p class="note">The package is a 3D illustration. My core is Verilog, and hasn't been taped out.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="copy">
+          <h2>Every block is a Verilog module</h2>
+          <p>The core is split across 16 files. The main ones are marked on the die, from instruction memory to the unit that forwards results between stages.</p>
+          <p class="note">Block sizes are illustrative.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="copy">
+          <h2>Then come the wires</h2>
+          <p>Copper layers route in alternating directions and connect through vias. A signal has one clock period to make the trip, which is why pipeline stages exist.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band core" id="core">
+      <div class="head">
+        <h2>This is my processor, running</h2>
+        <p>A five-stage RV32I core in Verilog. The waveform below is recorded from the real RTL in Icarus Verilog. Pick a program and step the clock.</p>
+      </div>
+
+      <div class="controls">
+        <div class="tabs" id="tabs" role="group" aria-label="Program">
+          <button type="button" data-p="fib">Fibonacci</button>
+          <button type="button" data-p="branch">Branches</button>
+          <button type="button" data-p="load">Load, then use</button>
+        </div>
+        <div class="transport">
+          <button type="button" id="prev" aria-label="Previous cycle">&#8592;</button>
+          <button type="button" id="play">Play</button>
+          <button type="button" id="next" aria-label="Next cycle">&#8594;</button>
+          <input type="range" id="seek" min="0" value="0" aria-label="Clock cycle" />
+          <output id="count" for="seek"></output>
+        </div>
+      </div>
+      <p class="blurb" id="blurb"></p>
+
+      <div class="wave" id="wave" aria-hidden="true">
+        <div class="rows"><span>clk</span><span>Fetch</span><span>Decode</span><span>Execute</span><span>Memory</span><span>Writeback</span></div>
+        <div class="trace" id="trace"></div>
+      </div>
+
+      <p class="say" id="say"></p>
+
+      <div class="panels">
+        <div class="path"><div class="scroll" id="path" tabindex="0" role="group" aria-label="Datapath at this cycle"></div></div>
+        <div class="list" id="list" tabindex="0" role="group" aria-label="Program listing"></div>
+        <table class="regs" id="regs"><caption>Registers</caption><tbody></tbody></table>
+      </div>
+
+      <dl class="nums" id="nums"></dl>
+      <p class="source">
+        <a class="btn solid" href="https://github.com/shubhamdraveriya/RISC-V" target="_blank" rel="noreferrer">Read the Verilog</a>
+        <span>Written in Verilog-2001, simulated with Icarus Verilog, debugged in GTKWave. Trace recorded from commit <a id="commit" href="https://github.com/shubhamdraveriya/RISC-V" target="_blank" rel="noreferrer"></a>.</span>
+      </p>
+    </section>
+
+    <section class="band bench" id="bench">
+      <h2>On the bench right now</h2>
+      <ul>
+        <li>
+          <svg data-w="clk:0101010101010101|mem_read:0011000000110000|stall:0000000000110000" aria-hidden="true"></svg>
+          <div>
+            <h3>Pipeline hazards and timing closure</h3>
+            <p>Hardening the five-stage core: forwarding and stall control, data hazards, flush behaviour, then timing closure.</p>
+            <p class="meta"><b>In progress</b> Verilog, GTKWave, FPGA prototyping</p>
+          </div>
+        </li>
+        <li>
+          <svg data-w="ACLK:0101010101010101|VALID:0011111100111100|READY:0000001100001100" aria-hidden="true"></svg>
+          <div>
+            <h3>AXI4-Lite interface</h3>
+            <p>Handshake logic and address decoding for a register-mapped interface, with a close eye on latency, backpressure and timing edges.</p>
+            <p class="meta"><b>Spec done, building</b> Verilog, simulation testbenches</p>
+          </div>
+        </li>
+        <li>
+          <svg data-w="CS:1100000000000011|SCLK:0001010101010000|MOSI:0011110011000000" aria-hidden="true"></svg>
+          <div>
+            <h3>FPGA and embedded projects</h3>
+            <p>Bringing several boards online and validating peripherals, then writing embedded firmware and drivers and chasing real-time issues.</p>
+            <p class="meta"><b>In progress</b> FPGA toolchains, embedded C, logic analyzers</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="band contact" id="contact">
+      <h2>There's a satellite too</h2>
+      <p>My main project is the onboard data chain of a hyperspectral satellite, on an FPGA.</p>
+      <p class="actions"><a class="btn solid" href="./">See the satellite project</a></p>
+      <footer>&copy; 2026 Shubham Draveriya</footer>
+    </section>
+  </main>
+</body>
+</html>

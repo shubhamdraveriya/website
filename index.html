@@ -3,31 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Shubham Draveriya | RTL and embedded systems engineer</title>
+  <title>Shubham Draveriya | FPGA and RTL engineer</title>
   <meta name="author" content="Shubham Draveriya" />
   <meta name="robots" content="index, follow" />
-  <meta name="description" content="Shubham Draveriya designs RISC-V processors in Verilog. Step through a real simulation of the five-stage RV32I core, cycle by cycle." />
+  <meta name="description" content="Shubham Draveriya built the onboard data chain of a hyperspectral satellite on an FPGA: CCSDS 123 compression, Reed-Solomon coding and an optical downlink. Run the same algorithms in your browser." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Shubham Draveriya, RTL and embedded systems engineer" />
-  <meta property="og:description" content="Step through a real simulation of a five-stage RV32I core, cycle by cycle." />
-  <meta name="theme-color" content="#dcdde1" />
+  <meta property="og:title" content="Shubham Draveriya, FPGA and RTL engineer" />
+  <meta property="og:description" content="The onboard data chain of a hyperspectral satellite, on one FPGA. Break the downlink in your browser and watch it recover." />
+  <meta name="theme-color" content="#050608" />
   <link rel="icon" href="images/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" />
-  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" />
+  <link rel="stylesheet" href="assets/css/home.css" />
   <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
-  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/home.js"></script>
 </head>
 <body>
-  <a class="skip" href="#core">Skip to content</a>
-
+  <a class="skip" href="#data">Skip to content</a>
   <header class="bar">
     <a class="mark" href="#top">Shubham Draveriya</a>
     <nav aria-label="Sections">
-      <a href="#core">The core</a>
-      <a href="#bench">On the bench</a>
-      <a href="#about">About</a>
+      <a href="#data">The data</a>
+      <a href="#link">Break the link</a>
+      <a href="#results">Results</a>
+      <a href="#work">Other work</a>
       <a href="#contact">Contact</a>
     </nav>
     <a class="btn small" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Resume</a>
@@ -35,140 +35,145 @@
 
   <main>
     <section class="stage" id="top" aria-label="Introduction">
-      <div class="rail" aria-hidden="true">
-        <div class="view">
-          <canvas id="chip"></canvas>
-          <div class="tags" id="tags"></div>
-        </div>
-      </div>
+      <div class="rail" aria-hidden="true"><div class="view"><canvas id="orbit"></canvas></div></div>
+      <div class="step"><div class="copy">
+        <h1>Shubham Draveriya</h1>
+        <p class="lede">I built the onboard data chain of a hyperspectral satellite on a single FPGA. It compresses each image, protects it and sends it down, and the ground gets back every bit.</p>
+        <p class="actions">
+          <a class="btn solid" href="#link">Break the link</a>
+          <a class="btn" href="https://github.com/shubhamdraveriya/Hyperspectral-Payload-Processor" target="_blank" rel="noreferrer">Source</a>
+        </p>
+      </div></div>
+      <div class="step"><div class="copy">
+        <h2>It reads the ground one line at a time</h2>
+        <p>The satellite's own motion builds the image. At the mission rate a new line lands every millisecond, 512 pixels wide in 150 colours. The electronics can never ask it to wait.</p>
+        <p class="note">The satellite is an illustration. The processor is real: an emulation of the payload electronics, tested on an AMD ZCU106 board.</p>
+      </div></div>
+    </section>
 
-      <div class="step hero">
-        <div class="copy">
-          <h1>Shubham Draveriya</h1>
-          <p class="lede">I design RISC-V processors in Verilog, debug them waveform by waveform, and bring them up on FPGA boards.</p>
-          <p class="actions">
-            <a class="btn solid" href="#core">Step through my core</a>
-            <a class="btn" href="https://github.com/shubhamdraveriya" target="_blank" rel="noreferrer">GitHub</a>
-          </p>
-        </div>
+    <section class="band data" id="data">
+      <div class="cubebox">
+        <canvas id="cube" role="img" aria-label="Hyperspectral cube of farmland: a false-colour image on the front, with every band stacked behind it"></canvas>
+        <p class="wait" id="cubewait">Decoding the scene</p>
       </div>
-      <div class="step">
-        <div class="copy">
-          <h2>Lift the lid</h2>
-          <p>Prototype chips come back in ceramic packages like this one, with gold bond wires running from the package to the die.</p>
-          <p class="note">The package is a 3D illustration. My core is Verilog, and hasn't been taped out.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="copy">
-          <h2>Every block is a Verilog module</h2>
-          <p>The core is split across 16 files. The main ones are marked on the die, from instruction memory to the unit that forwards results between stages.</p>
-          <p class="note">Block sizes are illustrative.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="copy">
-          <h2>Then come the wires</h2>
-          <p>Copper layers route in alternating directions and connect through vias. A signal has one clock period to make the trip, which is why pipeline stages exist.</p>
-        </div>
+      <div class="side">
+        <h2>Every pixel is a full spectrum</h2>
+        <p>This is real farmland in Indiana, recorded from the air by NASA's AVIRIS sensor. Drag to turn it. Point at a field to see its colours, far past what eyes can see.</p>
+        <figure>
+          <figcaption><b id="crop">&nbsp;</b><span id="where"></span></figcaption>
+          <svg id="spectrum" role="img" aria-label="Spectrum of the chosen pixel"></svg>
+        </figure>
+        <label for="band">Cut into the cube <output id="bandout" for="band">False colour</output></label>
+        <input type="range" id="band" min="-1" max="99" value="-1" />
+        <p class="note">Your browser just decoded this scene from CCSDS 123, the compression format my hardware writes: <span id="sizes">measuring</span>.</p>
       </div>
     </section>
 
-    <section class="band core" id="core">
-      <div class="head">
-        <h2>This is my processor, running</h2>
-        <p>A five-stage RV32I core in Verilog. The waveform below is recorded from the real RTL in Icarus Verilog. Pick a program and step the clock.</p>
+    <section class="band chain">
+      <h2>The raw data doesn't fit down the link</h2>
+      <p class="intro">So the image is compressed on board, without losing anything. That leaves room for whole scenes to arrive with capacity to spare.</p>
+      <div class="rates" role="img" aria-label="Raw sensor data 922 megabits per second. Link capacity 857. After compression, about 440.">
+        <div><span>Raw from the sensor</span><i style="width:100%"></i><b>922 Mbit/s</b></div>
+        <div class="cap"><span>What the link carries</span><i style="width:92.95%"></i><b>857 Mbit/s</b></div>
+        <div class="hot"><span>After compression</span><i style="width:47.7%"></i><b>about 440 Mbit/s</b></div>
       </div>
+      <ol class="flow">
+        <li><h3>Correct</h3><p>Dark level, gain and bad pixels, for every detector element.</p></li>
+        <li><h3>Turn</h3><p>Two UltraRAM buffers swap roles so lines become spectra without a pause.</p></li>
+        <li><h3>Compress</h3><p>CCSDS 123.0-B-2, lossless. One sample every clock at 250 MHz.</p></li>
+        <li><h3>Frame</h3><p>CCSDS space packets inside AOS transfer frames.</p></li>
+        <li><h3>Protect</h3><p>Reed-Solomon (255,223) repairs up to 16 bad bytes in each 255.</p></li>
+        <li><h3>Send</h3><p>1.25 Gbaud over optical fibre, through the chip's transceivers.</p></li>
+        <li><h3>Rebuild</h3><p>The ground receiver finds the frames, and the image comes back bit for bit.</p></li>
+      </ol>
+    </section>
 
-      <div class="controls">
-        <div class="tabs" id="tabs" role="group" aria-label="Program">
-          <button type="button" data-p="fib">Fibonacci</button>
-          <button type="button" data-p="branch">Branches</button>
-          <button type="button" data-p="load">Load, then use</button>
+    <section class="band lab" id="link">
+      <div class="labhead">
+        <h2>Break the link</h2>
+        <p>Add noise and send the scene. Your browser runs the same coding as my FPGA design, on the same kind of data. The image is sent as eight strips, so damage in one can't spread to the next.</p>
+      </div>
+      <div class="bench">
+        <div class="rx"><canvas id="rx" width="128" height="128" role="img" aria-label="Image received on the ground"></canvas><div id="strips" aria-hidden="true"></div></div>
+        <div class="panel">
+          <label for="ber">Noise on the link</label>
+          <output id="berout" for="ber"></output>
+          <input type="range" id="ber" min="0" max="10" value="5" />
+          <div class="row">
+            <label class="switch"><input type="checkbox" id="rs" checked /><span>Reed-Solomon coding</span></label>
+            <button type="button" class="btn solid" id="send" disabled>Send again</button>
+          </div>
+          <p class="verdict" id="verdict" aria-live="polite">Loading the scene.</p>
+          <canvas id="grid" role="img" aria-label="One square per transmitted frame"></canvas>
+          <ul class="key"><li><i class="k0"></i>Clean frame</li><li><i class="k1"></i>Repaired, brighter means more</li><li><i class="k2"></i>Lost</li></ul>
+          <dl class="tally">
+            <div><dt>bits flipped</dt><dd id="flips">0</dd></div>
+            <div><dt>bytes repaired</dt><dd id="fixed">0</dd></div>
+            <div><dt>frames lost</dt><dd id="lost">0</dd></div>
+          </dl>
         </div>
-        <div class="transport">
-          <button type="button" id="prev" aria-label="Previous cycle">&#8592;</button>
-          <button type="button" id="play">Play</button>
-          <button type="button" id="next" aria-label="Next cycle">&#8594;</button>
-          <input type="range" id="seek" min="0" value="0" aria-label="Clock cycle" />
-          <output id="count" for="seek"></output>
-        </div>
       </div>
-      <p class="blurb" id="blurb"></p>
+      <p class="note">The JavaScript here is checked byte for byte against the project's reference model. On the real board, over fibre, every scene came back exact at 1 flipped bit in 1,000, with 14,508 bytes repaired.</p>
+    </section>
 
-      <div class="wave" id="wave" aria-hidden="true">
-        <div class="rows"><span>clk</span><span>Fetch</span><span>Decode</span><span>Execute</span><span>Memory</span><span>Writeback</span></div>
-        <div class="trace" id="trace"></div>
+    <section class="band results" id="results">
+      <h2>What I measured</h2>
+      <p class="intro">On the board, at full speed:</p>
+      <dl class="big">
+        <div><dt>lines dropped in ten minutes at the full mission rate</dt><dd>0</dd></div>
+        <div><dt>bits over the fibre without a single error</dt><dd>3.4 trillion</dd></div>
+        <div><dt>to find and repair a flipped configuration bit, at worst</dt><dd>153 ms</dd></div>
+      </dl>
+      <div class="figs">
+        <figure class="wide">
+          <figcaption><h3>63 real scenes, all lossless</h3><p>Bits needed per sample. Fewer is better. On average ZIP needs 1.9 times as many. Run on the bit-exact model of the hardware; parts of five scenes also went through the board.</p></figcaption>
+          <ul class="key dark"><li><i class="c1"></i>My compressor</li><li><i class="c2"></i>ZIP (deflate)</li></ul>
+          <div class="plot"><svg id="scenes"></svg><p class="tip" id="tip" hidden></p></div>
+        </figure>
+        <figure>
+          <figcaption><h3>The optical link, eye open</h3><p>Error rate at every sampling point of the received signal. The clear centre is where bits are read without error.</p></figcaption>
+          <canvas id="eye" role="img" aria-label="Measured eye diagram, 77.5 percent open horizontally and 96.8 percent vertically"></canvas>
+          <p class="axis"><span>&minus;0.5 bit period</span><span>+0.5</span></p>
+        </figure>
+        <figure>
+          <figcaption><h3>251 radiation upsets, injected on the chip</h3><p>I flipped bits in the FPGA's own configuration while it ran. It repaired 198, and the other 53 did no harm. Every image stayed exact.</p></figcaption>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <ul class="key dark"><li><i class="c1"></i>198 repaired</li><li><i class="c3"></i>53 in masked or unused bits</li></ul>
+          <p class="after">Still open: in simulation, 22.5% of flips in the unprotected datapath registers changed an image without warning. The report covers what that costs.</p>
+        </figure>
       </div>
-
-      <p class="say" id="say"></p>
-
-      <div class="panels">
-        <div class="path"><div class="scroll" id="path" tabindex="0" role="group" aria-label="Datapath at this cycle"></div></div>
-        <div class="list" id="list" tabindex="0" role="group" aria-label="Program listing"></div>
-        <table class="regs" id="regs"><caption>Registers</caption><tbody></tbody></table>
-      </div>
-
-      <dl class="nums" id="nums"></dl>
-      <p class="source">
-        <a class="btn solid" href="https://github.com/shubhamdraveriya/RISC-V" target="_blank" rel="noreferrer">Read the Verilog</a>
-        <span>Written in Verilog-2001, simulated with Icarus Verilog, debugged in GTKWave. Trace recorded from commit <a id="commit" href="https://github.com/shubhamdraveriya/RISC-V" target="_blank" rel="noreferrer"></a>.</span>
+      <h3 class="sub">How I know it's right</h3>
+      <dl class="proof">
+        <div><dt>864 of 864</dt><dd>compressor configurations match the reference model bit for bit</dd></div>
+        <div><dt>944 images</dt><dd>byte-identical to an independent implementation from NTNU's SmallSat Lab</dd></div>
+        <div><dt>87 simulations</dt><dd>self-checking, with random stalls, in one nine-minute regression</dd></div>
+        <div><dt>102 requirements</dt><dd>in the specification, every one met</dd></div>
+        <div><dt>250 MHz</dt><dd>timing met on every clock, using 16.6% of the chip's logic</dd></div>
+      </dl>
+      <p class="actions">
+        <a class="btn solid" href="https://github.com/shubhamdraveriya/Hyperspectral-Payload-Processor" target="_blank" rel="noreferrer">Read the source</a>
+        <a class="btn" href="https://github.com/shubhamdraveriya/Hyperspectral-Payload-Processor/blob/HEAD/docs/project_report.md" target="_blank" rel="noreferrer">Full project report</a>
       </p>
     </section>
 
-    <section class="band bench" id="bench">
-      <h2>On the bench right now</h2>
+    <section class="band work" id="work">
+      <h2>Other work</h2>
       <ul>
-        <li>
-          <svg data-w="clk:0101010101010101|mem_read:0011000000110000|stall:0000000000110000" aria-hidden="true"></svg>
-          <div>
-            <h3>Pipeline hazards and timing closure</h3>
-            <p>Hardening the five-stage core: forwarding and stall control, data hazards, flush behaviour, then timing closure.</p>
-            <p class="meta"><b>In progress</b> Verilog, GTKWave, FPGA prototyping</p>
-          </div>
-        </li>
-        <li>
-          <svg data-w="ACLK:0101010101010101|VALID:0011111100111100|READY:0000001100001100" aria-hidden="true"></svg>
-          <div>
-            <h3>AXI4-Lite interface</h3>
-            <p>Handshake logic and address decoding for a register-mapped interface, with a close eye on latency, backpressure and timing edges.</p>
-            <p class="meta"><b>Spec done, building</b> Verilog, simulation testbenches</p>
-          </div>
-        </li>
-        <li>
-          <svg data-w="CS:1100000000000011|SCLK:0001010101010000|MOSI:0011110011000000" aria-hidden="true"></svg>
-          <div>
-            <h3>FPGA and embedded projects</h3>
-            <p>Bringing several boards online and validating peripherals, then writing embedded firmware and drivers and chasing real-time issues.</p>
-            <p class="meta"><b>In progress</b> FPGA toolchains, embedded C, logic analyzers</p>
-          </div>
-        </li>
+        <li><a href="riscv.html"><h3>Five-stage RISC-V core</h3><p>An RV32I processor in Verilog. Step through a real simulation, cycle by cycle.</p><span>Open the demo</span></a></li>
+        <li><a href="https://github.com/shubhamdraveriya/Image-Processing-Accelerator-for-Edge-Detection" target="_blank" rel="noreferrer"><h3>Vendor-neutral payload core</h3><p>A second take on the same problem in portable SystemVerilog. It finds clouds and vegetation on board, so cloudy frames can be dropped before downlink. Verified in simulation.</p><span>View on GitHub</span></a></li>
+        <li><a href="https://github.com/shubhamdraveriya/efinity-mcp" target="_blank" rel="noreferrer"><h3>Efinity MCP</h3><p>Lets an AI assistant create, compile, time and program Efinix FPGA designs through your own Efinity install.</p><span>View on GitHub</span></a></li>
       </ul>
     </section>
 
-    <section class="band about" id="about">
-      <div>
-        <h2>I like hardware that has to work the first time</h2>
-        <p>I'm an M.Tech VLSI student in India, working on RTL design, CPU microarchitecture and the low-level seam where hardware meets software.</p>
-        <p>The part I enjoy most is bring-up: writing the Verilog, running assembly on a core I built, staring at waveforms until the bug gives itself away, then fixing it for real.</p>
-      </div>
-      <dl>
-        <div><dt>RTL and verification</dt><dd>Verilog and SystemVerilog, testbench development, timing analysis, waveform debug</dd></div>
-        <div><dt>CPU design</dt><dd>RISC-V ISA implementation, control and datapath, pipeline and hazard analysis</dd></div>
-        <div><dt>FPGA and embedded</dt><dd>FPGA bring-up, embedded C and assembly, hardware&#8211;software co-design</dd></div>
-        <div><dt>Tools</dt><dd>Icarus Verilog, GTKWave, logic analyzers</dd></div>
-      </dl>
-    </section>
-
     <section class="band contact" id="contact">
-      <h2>Hiring for RTL, verification or bring-up?</h2>
-      <p>I'm open to internships, full-time roles and collaborations on processor design and FPGA projects.</p>
+      <h2>Hiring for FPGA, RTL or verification?</h2>
+      <p>I'm an M.Tech VLSI student in India, open to internships, full-time roles and collaborations.</p>
       <p class="actions">
         <a class="btn solid" href="https://www.linkedin.com/in/shubham-draveriya" target="_blank" rel="noreferrer">Message me on LinkedIn</a>
         <a class="btn" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Read my resume</a>
         <a class="btn" href="https://github.com/shubhamdraveriya" target="_blank" rel="noreferrer">GitHub</a>
       </p>
-      <footer>&copy; 2026 Shubham Draveriya</footer>
+      <footer><p>&copy; 2026 Shubham Draveriya</p><p>Scene: Indian Pines, AVIRIS, 1992, <a href="https://doi.org/10.4231/R7RX991C" target="_blank" rel="noreferrer">Purdue University</a>, every second band. Earth: NASA Blue Marble.</p></footer>
     </section>
   </main>
 </body>
