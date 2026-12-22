@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" />
   <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/switch.css" />
   <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
   <script type="module" src="assets/js/site.js"></script>
 </head>
@@ -23,9 +24,12 @@
   <a class="skip" href="#core">Skip to content</a>
 
   <header class="bar">
-    <a class="mark" href="./">Shubham Draveriya</a>
+    <a class="mark" href="#top">Shubham<span class="last"> Draveriya</span></a>
+    <div class="switcher right" role="group" aria-label="Choose a site">
+      <a href="./">CCSDS</a>
+      <a href="riscv.html" aria-current="page">RISC&#8209;V</a>
+    </div>
     <nav aria-label="Pages">
-      <a href="./">Satellite project</a>
       <a href="#core">The core</a>
     </nav>
     <a class="btn small" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Resume</a>

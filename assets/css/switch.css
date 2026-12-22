@@ -1,0 +1,23 @@
+/* Header switch between the two sites; shared by index.html and riscv.html */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.bar .mark { margin-right: 0; font-weight: 650; font-stretch: 108%; letter-spacing: normal; }
+.bar { view-transition-name: bar; }
+.switcher { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: none; margin-right: auto; height: 44px; padding: 3px; border: 1.5px solid currentColor; border-radius: 22px; }
+.switcher a { position: relative; z-index: 1; display: grid; place-items: center; padding: 0 14px; border-radius: 19px; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.switcher::before { content: ""; position: absolute; inset: 3px 50% 3px 3px; border-radius: 19px; background: var(--on, #fff); view-transition-name: switch-thumb; }
+.switcher.right::before { inset: 3px 3px 3px 50%; }
+.switcher [aria-current] { color: var(--on-text, #0e1014); view-transition-name: switch-label; }
+.switcher a:not([aria-current]):hover { text-decoration: underline; text-underline-offset: 3px; }
+.switcher.right { --on: #101114; --on-text: #fff; }
+@media (max-width: 1080px) { .bar nav { display: none; } }
+@media (max-width: 480px) {
+  .bar { gap: 10px; }
+  .mark .last { display: none; }
+  .switcher a { padding: 0 11px; font-size: 14px; }
+  .bar .btn.small { padding-inline: 12px; font-size: 14px; }
+}
+@media (max-width: 380px) {
+  .switcher a { padding: 0 8px; }
+  .bar .btn.small { padding-inline: 8px; }
+}
+@media (max-width: 350px) { .bar .mark { display: none; } }
