@@ -185,7 +185,7 @@ button, input { font: inherit; color: inherit; }
   .nums { grid-template-columns: repeat(2, 1fr); }
   .tags span { font-size: 11px; padding: 3px 5px; }
   .tags span:nth-child(2), .tags span:nth-child(3), .tags span:nth-child(6) { display: none; }
-  .tags span:nth-child(4) { margin-top: -20px; }
+  .tags span:nth-child(4) { margin-top: 24px; }
   .tags span:nth-child(8) { margin-top: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
