@@ -12,13 +12,13 @@ const near = (el, fn, margin = "600px") => {
 {
   const stage = document.querySelector(".stage"), copies = [...stage.querySelectorAll(".copy")];
   const progress = () => (scrollY - stage.offsetTop + 64) / (stage.offsetHeight / copies.length);
-  const narrow = matchMedia("(max-width: 859px)");
-  // On phones the copy stays below the satellite and cross-fades instead of scrolling over it.
+  const roomy = matchMedia("(min-height: 520px)");
+  // The copy holds still and cross-fades, so it never slides over the scene.
   const fade = () => {
-    root.classList.toggle("pinned", narrow.matches);
+    root.classList.toggle("pinned", roomy.matches);
     const p = Math.max(0, Math.min(copies.length - 1, progress()));
     copies.forEach((el, i) => {
-      const o = narrow.matches ? Math.max(0, Math.min(1, (0.46 - Math.abs(p - i)) / 0.26)) : 1;
+      const o = roomy.matches ? Math.max(0, Math.min(1, (0.46 - Math.abs(p - i)) / 0.2)) : 1;
       el.style.opacity = o;
       el.style.visibility = o ? "" : "hidden";
     });
@@ -26,7 +26,7 @@ const near = (el, fn, margin = "600px") => {
   addEventListener("scroll", fade, { passive: true });
   addEventListener("resize", fade);
   fade();
-  import("./orbit.js?v=2").then((m) => m.mount({ canvas: $("orbit"), progress, reduce })).catch((e) => console.warn("3D scene unavailable:", e));
+  import("./orbit.js?v=3").then((m) => m.mount({ canvas: $("orbit"), progress, reduce })).catch((e) => console.warn("3D scene unavailable:", e));
 }
 
 // ---------- Scene data, decoded in a worker ----------

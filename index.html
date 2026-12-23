@@ -15,13 +15,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" />
-  <link rel="stylesheet" href="assets/css/home.css?v=2" />
+  <link rel="stylesheet" href="assets/css/home.css?v=3" />
   <link rel="stylesheet" href="assets/css/switch.css" />
   <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
-  <script type="module" src="assets/js/home.js?v=2"></script>
+  <script type="module" src="assets/js/home.js?v=3"></script>
 </head>
 <body>
-  <a class="skip" href="#data">Skip to content</a>
+  <a class="skip" href="#link">Skip to content</a>
   <header class="bar">
     <a class="mark" href="#top">Shubham<span class="last"> Draveriya</span></a>
     <div class="switcher" role="group" aria-label="Choose a site">
@@ -29,8 +29,8 @@
       <a href="riscv.html">RISC&#8209;V</a>
     </div>
     <nav aria-label="Sections">
-      <a href="#data">The data</a>
       <a href="#link">Break the link</a>
+      <a href="#data">The data</a>
       <a href="#results">Results</a>
       <a href="#work">Other work</a>
       <a href="#contact">Contact</a>
@@ -43,7 +43,7 @@
       <div class="rail" aria-hidden="true"><div class="view"><canvas id="orbit"></canvas></div></div>
       <div class="step"><div class="copy">
         <h1>Shubham Draveriya</h1>
-        <p class="lede">I built the onboard data chain of a hyperspectral satellite on a single FPGA. It compresses each image, protects it and sends it down, and the ground gets back every bit.</p>
+        <p class="lede">I built the onboard data chain of a hyperspectral satellite on a single FPGA. Scroll to follow one image from orbit to the ground.</p>
         <p class="actions">
           <a class="btn solid" href="#link">Break the link</a>
           <a class="btn" href="https://github.com/shubhamdraveriya/Hyperspectral-Payload-Processor" target="_blank" rel="noreferrer">Source</a>
@@ -51,46 +51,31 @@
       </div></div>
       <div class="step"><div class="copy">
         <h2>It reads the ground one line at a time</h2>
-        <p>The satellite's own motion builds the image. At the mission rate a new line lands every millisecond, 512 pixels wide in 150 colours. The electronics can never ask it to wait.</p>
-        <p class="note">The satellite is an illustration. The processor is real: an emulation of the payload electronics, tested on an AMD ZCU106 board.</p>
+        <p>The satellite's own motion builds the image. A new line lands every millisecond, and the electronics can never ask it to wait.</p>
+        <p class="note">The flight is an illustration. The pixels are real, recorded by NASA's AVIRIS sensor, and so is the processor, tested on an AMD ZCU106 board.</p>
       </div></div>
-    </section>
-
-    <section class="band data" id="data">
-      <div class="cubebox">
-        <canvas id="cube" role="img" aria-label="Hyperspectral cube of farmland: a false-colour image on the front, with every band stacked behind it"></canvas>
-        <p class="wait" id="cubewait">Decoding the scene</p>
-      </div>
-      <div class="side">
-        <h2>Every pixel is a full spectrum</h2>
-        <p>This is real farmland in Indiana, recorded from the air by NASA's AVIRIS sensor. Drag to turn it. Point at a field to see its colours, far past what eyes can see.</p>
-        <figure>
-          <figcaption><b id="crop">&nbsp;</b><span id="where"></span></figcaption>
-          <svg id="spectrum" role="img" aria-label="Spectrum of the chosen pixel"></svg>
-        </figure>
-        <label for="band">Cut into the cube <output id="bandout" for="band">False colour</output></label>
-        <input type="range" id="band" min="-1" max="99" value="-1" />
-        <p class="note">Your browser just decoded this scene from CCSDS&nbsp;123, the compression format my hardware writes: <span id="sizes">measuring</span>.</p>
-      </div>
-    </section>
-
-    <section class="band chain">
-      <h2>The raw data doesn't fit down the link</h2>
-      <p class="intro">So the image is compressed on board, without losing anything. That leaves room for whole scenes to arrive with capacity to spare.</p>
-      <div class="rates" role="img" aria-label="Raw sensor data 922 megabits per second. Link capacity 857. After compression, about 440.">
-        <div><span>Raw from the sensor</span><i style="width:100%"></i><b>922 <small>Mbit/s</small></b></div>
-        <div class="cap"><span>What the link carries</span><i style="width:92.95%"></i><b>857 <small>Mbit/s</small></b></div>
-        <div class="hot"><span>After compression</span><i style="width:47.7%"></i><b><small>about</small> 440 <small>Mbit/s</small></b></div>
-      </div>
-      <ol class="flow">
-        <li><h3>Correct</h3><p>Dark level, gain and bad pixels, for every detector element.</p></li>
-        <li><h3>Turn</h3><p>Two UltraRAM buffers swap roles so lines become spectra without a pause.</p></li>
-        <li><h3>Compress</h3><p>CCSDS 123.0-B-2, lossless. One sample every clock at 250&nbsp;MHz.</p></li>
-        <li><h3>Frame</h3><p>CCSDS space packets inside AOS transfer frames.</p></li>
-        <li><h3>Protect</h3><p>Reed-Solomon (255,223) repairs up to 16&nbsp;bad bytes in each&nbsp;255.</p></li>
-        <li><h3>Send</h3><p>1.25 Gbaud over optical fibre, through the chip's transceivers.</p></li>
-        <li><h3>Rebuild</h3><p>The ground receiver finds the frames, and the image comes back bit for bit.</p></li>
-      </ol>
+      <div class="step"><div class="copy">
+        <h2>Every line comes in 150&nbsp;colours</h2>
+        <p>Most are infrared, far past what eyes can see. Fan them out and one image becomes a stack of them, arriving at 922&nbsp;megabits a second.</p>
+      </div></div>
+      <div class="step"><div class="copy">
+        <h2>Too big to send, so it shrinks</h2>
+        <p>My compressor predicts each value from its neighbours and keeps only the surprise. It handles 250&nbsp;million values a second and loses nothing.</p>
+        <div class="rates" role="img" aria-label="Raw sensor data 922 megabits per second. Link capacity 857. After compression, about 440.">
+          <div><span>From the sensor</span><i style="width:100%"></i><b>922 <small>Mbit/s</small></b></div>
+          <div class="cap"><span>Fits down the link</span><i style="width:92.95%"></i><b>857 <small>Mbit/s</small></b></div>
+          <div class="hot"><span>After compression</span><i style="width:47.7%"></i><b><small>about</small> 440 <small>Mbit/s</small></b></div>
+        </div>
+      </div></div>
+      <div class="step"><div class="copy">
+        <h2>The way down damages it</h2>
+        <p>Noise flips bits, shown in red. Every frame carries spare bytes, so the ground can find and repair up to 16&nbsp;bad bytes in each&nbsp;255, shown in blue.</p>
+      </div></div>
+      <div class="step"><div class="copy">
+        <h2>Every bit comes back</h2>
+        <p>These are the same 16,384&nbsp;pixels that left the ground, each one back in its place. Now try to stop them.</p>
+        <p class="actions"><a class="btn solid" href="#link">Break the link</a></p>
+      </div></div>
     </section>
 
     <section class="band lab" id="link">
@@ -119,6 +104,38 @@
         </div>
       </div>
       <p class="note">The JavaScript here is checked byte for byte against the project's reference model. On the real board, over fibre, every scene came back exact at 1&nbsp;flipped bit in&nbsp;1,000, with 14,508 bytes repaired.</p>
+    </section>
+
+    <section class="band data" id="data">
+      <div class="cubebox">
+        <canvas id="cube" role="img" aria-label="Hyperspectral cube of farmland: a false-colour image on the front, with every band stacked behind it"></canvas>
+        <p class="wait" id="cubewait">Decoding the scene</p>
+      </div>
+      <div class="side">
+        <h2>Every pixel is a full spectrum</h2>
+        <p>This is real farmland in Indiana, recorded from the air by NASA's AVIRIS sensor. Drag to turn it. Point at a field to see its colours, far past what eyes can see.</p>
+        <figure>
+          <figcaption><b id="crop">&nbsp;</b><span id="where"></span></figcaption>
+          <svg id="spectrum" role="img" aria-label="Spectrum of the chosen pixel"></svg>
+        </figure>
+        <label for="band">Cut into the cube <output id="bandout" for="band">False colour</output></label>
+        <input type="range" id="band" min="-1" max="99" value="-1" />
+        <p class="note">Your browser just decoded this scene from CCSDS&nbsp;123, the compression format my hardware writes: <span id="sizes">measuring</span>.</p>
+      </div>
+    </section>
+
+    <section class="band chain">
+      <h2>Six stages on board, one on the ground</h2>
+      <p class="intro">The first six run on a single FPGA, written in SystemVerilog and checked against a bit-exact model. The ground receiver shares the board, and a PC finishes the decoding.</p>
+      <ol class="flow">
+        <li><h3>Correct</h3><p>Dark level, gain and bad pixels, for every detector element.</p></li>
+        <li><h3>Turn</h3><p>Two UltraRAM buffers swap roles so lines become spectra without a pause.</p></li>
+        <li><h3>Compress</h3><p>CCSDS 123.0-B-2, lossless. One sample every clock at 250&nbsp;MHz.</p></li>
+        <li><h3>Frame</h3><p>CCSDS space packets inside AOS transfer frames.</p></li>
+        <li><h3>Protect</h3><p>Reed-Solomon (255,223) repairs up to 16&nbsp;bad bytes in each&nbsp;255.</p></li>
+        <li><h3>Send</h3><p>1.25 Gbaud over optical fibre, through the chip's transceivers.</p></li>
+        <li><h3>Rebuild</h3><p>The ground receiver finds the frames, and the image comes back bit for bit.</p></li>
+      </ol>
     </section>
 
     <section class="band results" id="results">
@@ -178,7 +195,7 @@
         <a class="btn" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Read my resume</a>
         <a class="btn" href="https://github.com/shubhamdraveriya" target="_blank" rel="noreferrer">GitHub</a>
       </p>
-      <footer><p>&copy; 2026 Shubham Draveriya</p><p>Scene: Indian Pines, AVIRIS, 1992, <a href="https://doi.org/10.4231/R7RX991C" target="_blank" rel="noreferrer">Purdue University</a>, every second band. Earth: NASA Blue Marble.</p></footer>
+      <footer><p>&copy; 2026 Shubham Draveriya</p><p>Scene: Indian Pines, AVIRIS, 1992, <a href="https://doi.org/10.4231/R7RX991C" target="_blank" rel="noreferrer">Purdue University</a>, every second band. Earth: NASA Blue Marble and Black Marble.</p></footer>
     </section>
   </main>
 </body>
