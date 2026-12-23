@@ -59,6 +59,15 @@ export async function mount({ canvas, progress, reduce }) {
       "float roughnessFactor = roughness; float sea = smoothstep(0.02, 0.12, diffuseColor.b - diffuseColor.r); roughnessFactor = mix(0.95, 0.48, sea); diffuseColor.rgb *= mix(1.15, 0.7, sea);");
   };
   const cloudMat = new THREE.MeshStandardMaterial({ color: "#ffffff", alphaMap: clouds, transparent: true, roughness: 1, depthWrite: false, envMapIntensity: 0.3 });
+  const NOISE = `
+    float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+    float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+    float fbm(vec2 p){ return vn(p)*.5+vn(p*2.1+7.)*.27+vn(p*4.3+3.)*.15+vn(p*8.9)*.08; }
+  `;
+  cloudMat.onBeforeCompile = (s) => {
+    s.fragmentShader = NOISE + s.fragmentShader.replace("#include <alphamap_fragment>",
+      "float c = texture2D(alphaMap, vAlphaMapUv).g; float d = fbm(vAlphaMapUv*vec2(330.,300.)); diffuseColor.a *= smoothstep(.12,.95, c*1.25 + (d-.5)*.75*smoothstep(.04,.4,c));");
+  };
   const cloudMesh = new THREE.Mesh(patch(R + 0.16), cloudMat);
   const shade = new THREE.Mesh(patch(R + 0.03), new THREE.MeshBasicMaterial({ color: "#04070d", alphaMap: clouds, transparent: true, opacity: 0.45, depthWrite: false }));
   shade.rotation.y = 0.003;
@@ -113,23 +122,26 @@ export async function mount({ canvas, progress, reduce }) {
   };
   const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
-  // Crinkled insulation foil: every facet of a Voronoi tiling gets its own slope.
-  const crinkle = tex(256, 256, (g, S) => {
-    const r = rng(41), img = g.createImageData(S, S);
-    const p = Array.from({ length: 620 }, () => [r() * S, r() * S, (r() - 0.5) * 95, (r() - 0.5) * 95]);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      let best = 1e9, hit = p[0];
-      for (const q of p) {
-        let dx = Math.abs(q[0] - x), dy = Math.abs(q[1] - y);
-        dx = Math.min(dx, S - dx); dy = Math.min(dy, S - dy);
-        const d = dx * dx * 1.6 + dy * dy;
-        if (d < best) { best = d; hit = q; }
+  // Insulation foil: ridged noise makes long sharp creases with soft hollows between them.
+  const crinkle = tex(512, 512, (g, S) => {
+    const r = rng(41), H = new Float32Array(S * S);
+    for (const [n, amp] of [[4, 1], [9, 0.62], [19, 0.3], [41, 0.1]]) {
+      const v = Float32Array.from({ length: n * n }, r);
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        const fx = (x / S) * n, fy = (y / S) * n, ix = Math.floor(fx), iy = Math.floor(fy), a = ease(fx - ix), b = ease(fy - iy);
+        const at = (p, q) => v[(q % n) * n + (p % n)];
+        const m = lerp(lerp(at(ix, iy), at(ix + 1, iy), a), lerp(at(ix, iy + 1), at(ix + 1, iy + 1), a), b);
+        H[y * S + x] += amp * (1 - Math.abs(m * 2 - 1)) ** 2 * (14 / Math.sqrt(n));
       }
-      img.data.set([128 + hit[2], 128 + hit[3], 225, 255], (y * S + x) * 4);
+    }
+    const img = g.createImageData(S, S), h = (x, y) => H[((y + S) % S) * S + ((x + S) % S)];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dx = (h(x - 1, y) - h(x + 1, y)) * 3.2, dy = (h(x, y - 1) - h(x, y + 1)) * 3.2, l = Math.hypot(dx, dy, 1);
+      img.data.set([128 + (dx / l) * 127, 128 + (dy / l) * 127, 128 + 127 / l, 255], (y * S + x) * 4);
     }
     g.putImageData(img, 0, 0);
   });
-  const foil = new THREE.MeshStandardMaterial({ color: "#e8ac52", metalness: 1, roughness: 0.36, normalMap: crinkle, normalScale: new THREE.Vector2(0.8, 0.8) });
+  const foil = new THREE.MeshStandardMaterial({ color: "#e8ac52", metalness: 1, roughness: 0.3, normalMap: crinkle, normalScale: new THREE.Vector2(0.9, 0.9) });
   const white = new THREE.MeshStandardMaterial({ color: "#e9ebee", roughness: 0.5, metalness: 0.05 });
   const black = new THREE.MeshStandardMaterial({ color: "#0c0d10", roughness: 0.6, metalness: 0.2, side: THREE.DoubleSide });
   const metal = new THREE.MeshStandardMaterial({ color: "#c6cad1", roughness: 0.32, metalness: 1 });
@@ -137,10 +149,10 @@ export async function mount({ canvas, progress, reduce }) {
 
   // Bus: foil core inside an aluminium frame, with white radiators on the sides
   add(box(1.02, 1.3, 1.02), foil);
-  for (const x of [-0.52, 0.52]) for (const z of [-0.52, 0.52]) add(box(0.045, 1.36, 0.045), metal, x, 0, z);
+  for (const x of [-0.52, 0.52]) for (const z of [-0.52, 0.52]) add(box(0.026, 1.33, 0.026), carbon, x, 0, z);
   for (const y of [-0.67, 0.67]) {
-    for (const z of [-0.52, 0.52]) add(box(1.08, 0.045, 0.045), metal, 0, y, z);
-    for (const x of [-0.52, 0.52]) add(box(0.045, 0.045, 1.08), metal, x, y, 0);
+    for (const z of [-0.52, 0.52]) add(box(1.06, 0.026, 0.026), carbon, 0, y * 0.98, z);
+    for (const x of [-0.52, 0.52]) add(box(0.026, 0.026, 1.06), carbon, x, y * 0.98, 0);
   }
   const radiator = tex(256, 256, (g, S) => {
     g.fillStyle = "#e6e8ea"; g.fillRect(0, 0, S, S);

@@ -26,7 +26,7 @@ const near = (el, fn, margin = "600px") => {
   addEventListener("scroll", fade, { passive: true });
   addEventListener("resize", fade);
   fade();
-  import("./orbit.js").then((m) => m.mount({ canvas: $("orbit"), progress, reduce })).catch((e) => console.warn("3D scene unavailable:", e));
+  import("./orbit.js?v=2").then((m) => m.mount({ canvas: $("orbit"), progress, reduce })).catch((e) => console.warn("3D scene unavailable:", e));
 }
 
 // ---------- Scene data, decoded in a worker ----------
@@ -38,7 +38,11 @@ const WAVE = [];
 for (let b = 1, i = 0; b < 220; b++) if (!(b >= 104 && b <= 108) && !(b >= 150 && b <= 163)) if (i++ % 2 === 0) WAVE.push(400 + (b - 1) * 9.6);
 const CIR = [24, 13, 8]; // near infrared, red, green shown as red, green, blue
 let stretch;
-const colour = (s, i) => CIR.map((z, k) => Math.max(0, Math.min(1, (s[i * NZ + z] - stretch[k][0]) / (stretch[k][1] - stretch[k][0]))) ** 0.85 * 255);
+const colour = (s, i) => {
+  const c = CIR.map((z, k) => Math.max(0, Math.min(1, (s[i * NZ + z] - stretch[k][0]) / (stretch[k][1] - stretch[k][0]))));
+  const grey = c[0] * 0.35 + c[1] * 0.45 + c[2] * 0.2;
+  return c.map((v) => (0.05 + 0.88 * (grey + (v - grey) * 0.68)) * 255);
+};
 
 const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
 let onLink = () => {};
@@ -56,7 +60,7 @@ async function begin({ cube, bytes }) {
     const v = [];
     for (let i = z; i < cube.length; i += NZ * 5) v.push(cube[i]);
     v.sort((a, b) => a - b);
-    return [v[Math.floor(v.length * 0.02)], v[Math.floor(v.length * 0.98)]];
+    return [v[Math.floor(v.length * 0.003)], v[Math.floor(v.length * 0.997)]];
   });
   const raw = (cube.length * 14) / 8;
   $("sizes").textContent = `${(bytes / 1e6).toFixed(2)} MB instead of ${(raw / 1e6).toFixed(2)} MB, with nothing lost`;
@@ -114,11 +118,11 @@ async function begin({ cube, bytes }) {
     const f = Math.min(1, 0.12 + v / 48);
     return `rgb(${53 + 131 * f},${89 + 135 * f},${127 + 128 * f})`;
   };
-  const cell = (i, c) => { g.fillStyle = c; g.fillRect((i % cols) * size, Math.floor(i / cols) * size, size - 1.5, size - 1.5); };
+  const cell = (i, c) => { g.fillStyle = c; g.fillRect((i % cols) * size, Math.floor(i / cols) * size, size - 1.2, size - 1.2); };
   const layout = () => {
     if (!total) return;
     const w = grid.clientWidth, dpr = Math.min(devicePixelRatio, 2);
-    cols = Math.max(30, Math.round(w / 9));
+    cols = Math.round(w / (w < 480 ? 6 : 9));
     size = w / cols;
     const h = Math.ceil(total / cols) * size;
     grid.width = w * dpr; grid.height = h * dpr; grid.style.height = h + "px";
@@ -196,8 +200,8 @@ async function begin({ cube, bytes }) {
   const draw = () => {
     const W = svg.clientWidth, H = 300, L = 28, B = H - 26, y = (v) => B - (v / 12) * (B - 12), x = (i) => L + 10 + (i * (W - L - 20)) / (data.length - 1);
     const r = W < 600 ? 2.6 : 4.5;
-    svg.innerHTML = [0, 4, 8, 12].map((v) => `<path d="M${L} ${y(v)}H${W}" stroke="#c9ccd3"/><text x="0" y="${y(v) + 4}">${v}</text>`).join("") +
-      data.map(([, a, b], i) => `<path d="M${x(i)} ${y(a)}V${y(b)}" stroke="#b9bdc6" stroke-width="1.5"/><circle cx="${x(i)}" cy="${y(b)}" r="${r}" fill="#7d828d"/><circle cx="${x(i)}" cy="${y(a)}" r="${r}" fill="#d81e45"/>`).join("") +
+    svg.innerHTML = [0, 4, 8, 12].map((v) => `<path d="M${L} ${y(v)}H${W}" stroke="#2b313c"/><text x="0" y="${y(v) + 4}">${v}</text>`).join("") +
+      data.map(([, a, b], i) => `<path d="M${x(i)} ${y(a)}V${y(b)}" stroke="#434a58" stroke-width="1.5"/><circle cx="${x(i)}" cy="${y(b)}" r="${r}" fill="#8b92a1"/><circle cx="${x(i)}" cy="${y(a)}" r="${r}" fill="#ff4d6d"/>`).join("") +
       `<text x="${L}" y="${H - 4}">Easiest scene</text><text x="${W}" y="${H - 4}" text-anchor="end">Hardest</text>`;
     svg.onpointermove = (e) => {
       const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(data.length - 1, Math.round(((e.clientX - b.left - L - 10) / (W - L - 20)) * (data.length - 1))));
@@ -217,8 +221,8 @@ async function begin({ cube, bytes }) {
 // ---------- Eye diagram and radiation dots ----------
 {
   const c = $("eye"), w = eye[0].length, h = eye.length, small = new OffscreenCanvas(w, h), s = small.getContext("2d"), im = s.createImageData(w, h);
-  // Fewer errors is lighter; the floor of the measurement is the paper itself.
-  const lo = [22, 24, 34], mid = [216, 30, 69], hi = [255, 255, 255];
+  // Same heat scale as the cube: bright where bits go wrong, dark where none do.
+  const lo = [252, 226, 150], mid = [205, 66, 72], hi = [9, 9, 18];
   eye.forEach((row, j) => row.forEach((v, i) => {
     const f = Math.max(0, Math.min(1, (v - 3) / 57)), a = f < 0.5 ? lo : mid, b = f < 0.5 ? mid : hi, k = (f % 0.5) * 2;
     im.data.set(f >= 1 ? [...hi, 255] : [...a.map((p, n) => p + (b[n] - p) * k), 255], (j * w + i) * 4);

@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" />
-  <link rel="stylesheet" href="assets/css/home.css" />
+  <link rel="stylesheet" href="assets/css/home.css?v=2" />
   <link rel="stylesheet" href="assets/css/switch.css" />
   <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
-  <script type="module" src="assets/js/home.js"></script>
+  <script type="module" src="assets/js/home.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#data">Skip to content</a>
@@ -70,7 +70,7 @@
         </figure>
         <label for="band">Cut into the cube <output id="bandout" for="band">False colour</output></label>
         <input type="range" id="band" min="-1" max="99" value="-1" />
-        <p class="note">Your browser just decoded this scene from CCSDS 123, the compression format my hardware writes: <span id="sizes">measuring</span>.</p>
+        <p class="note">Your browser just decoded this scene from CCSDS&nbsp;123, the compression format my hardware writes: <span id="sizes">measuring</span>.</p>
       </div>
     </section>
 
@@ -78,16 +78,16 @@
       <h2>The raw data doesn't fit down the link</h2>
       <p class="intro">So the image is compressed on board, without losing anything. That leaves room for whole scenes to arrive with capacity to spare.</p>
       <div class="rates" role="img" aria-label="Raw sensor data 922 megabits per second. Link capacity 857. After compression, about 440.">
-        <div><span>Raw from the sensor</span><i style="width:100%"></i><b>922 Mbit/s</b></div>
-        <div class="cap"><span>What the link carries</span><i style="width:92.95%"></i><b>857 Mbit/s</b></div>
-        <div class="hot"><span>After compression</span><i style="width:47.7%"></i><b>about 440 Mbit/s</b></div>
+        <div><span>Raw from the sensor</span><i style="width:100%"></i><b>922 <small>Mbit/s</small></b></div>
+        <div class="cap"><span>What the link carries</span><i style="width:92.95%"></i><b>857 <small>Mbit/s</small></b></div>
+        <div class="hot"><span>After compression</span><i style="width:47.7%"></i><b><small>about</small> 440 <small>Mbit/s</small></b></div>
       </div>
       <ol class="flow">
         <li><h3>Correct</h3><p>Dark level, gain and bad pixels, for every detector element.</p></li>
         <li><h3>Turn</h3><p>Two UltraRAM buffers swap roles so lines become spectra without a pause.</p></li>
-        <li><h3>Compress</h3><p>CCSDS 123.0-B-2, lossless. One sample every clock at 250 MHz.</p></li>
+        <li><h3>Compress</h3><p>CCSDS 123.0-B-2, lossless. One sample every clock at 250&nbsp;MHz.</p></li>
         <li><h3>Frame</h3><p>CCSDS space packets inside AOS transfer frames.</p></li>
-        <li><h3>Protect</h3><p>Reed-Solomon (255,223) repairs up to 16 bad bytes in each 255.</p></li>
+        <li><h3>Protect</h3><p>Reed-Solomon (255,223) repairs up to 16&nbsp;bad bytes in each&nbsp;255.</p></li>
         <li><h3>Send</h3><p>1.25 Gbaud over optical fibre, through the chip's transceivers.</p></li>
         <li><h3>Rebuild</h3><p>The ground receiver finds the frames, and the image comes back bit for bit.</p></li>
       </ol>
@@ -105,7 +105,7 @@
           <output id="berout" for="ber"></output>
           <input type="range" id="ber" min="0" max="10" value="5" />
           <div class="row">
-            <label class="switch"><input type="checkbox" id="rs" checked /><span>Reed-Solomon coding</span></label>
+            <label class="switch"><input type="checkbox" id="rs" checked /><span>Reed-Solomon</span></label>
             <button type="button" class="btn solid" id="send" disabled>Send again</button>
           </div>
           <p class="verdict" id="verdict" aria-live="polite">Loading the scene.</p>
@@ -118,32 +118,32 @@
           </dl>
         </div>
       </div>
-      <p class="note">The JavaScript here is checked byte for byte against the project's reference model. On the real board, over fibre, every scene came back exact at 1 flipped bit in 1,000, with 14,508 bytes repaired.</p>
+      <p class="note">The JavaScript here is checked byte for byte against the project's reference model. On the real board, over fibre, every scene came back exact at 1&nbsp;flipped bit in&nbsp;1,000, with 14,508 bytes repaired.</p>
     </section>
 
     <section class="band results" id="results">
       <h2>What I measured</h2>
-      <p class="intro">On the board, at full speed:</p>
+      <p class="intro">On the real board:</p>
       <dl class="big">
         <div><dt>lines dropped in ten minutes at the full mission rate</dt><dd>0</dd></div>
-        <div><dt>bits over the fibre without a single error</dt><dd>3.4 trillion</dd></div>
-        <div><dt>to find and repair a flipped configuration bit, at worst</dt><dd>153 ms</dd></div>
+        <div><dt>bits over the fibre without a single error</dt><dd>3.4 <small>trillion</small></dd></div>
+        <div><dt>to find and repair a flipped configuration bit, at worst</dt><dd>153 <small>ms</small></dd></div>
       </dl>
       <div class="figs">
         <figure class="wide">
           <figcaption><h3>63 real scenes, all lossless</h3><p>Bits needed per sample. Fewer is better. On average ZIP needs 1.9 times as many. Run on the bit-exact model of the hardware; parts of five scenes also went through the board.</p></figcaption>
-          <ul class="key dark"><li><i class="c1"></i>My compressor</li><li><i class="c2"></i>ZIP (deflate)</li></ul>
+          <ul class="key round"><li><i class="c1"></i>My compressor</li><li><i class="c2"></i>ZIP (deflate)</li></ul>
           <div class="plot"><svg id="scenes"></svg><p class="tip" id="tip" hidden></p></div>
         </figure>
         <figure>
-          <figcaption><h3>The optical link, eye open</h3><p>Error rate at every sampling point of the received signal. The clear centre is where bits are read without error.</p></figcaption>
-          <canvas id="eye" role="img" aria-label="Measured eye diagram, 77.5 percent open horizontally and 96.8 percent vertically"></canvas>
+          <figcaption><h3>The optical link, eye open</h3><p>Error rate at every sampling point of the received signal. The dark centre is where every bit is read correctly.</p></figcaption>
+          <div class="eyebox"><canvas id="eye" role="img" aria-label="Measured eye diagram, 77.5 percent open horizontally and 96.8 percent vertically"></canvas><p>No errors seen<span>77.5% of the bit period</span></p></div>
           <p class="axis"><span>&minus;0.5 bit period</span><span>+0.5</span></p>
         </figure>
         <figure>
           <figcaption><h3>251 radiation upsets, injected on the chip</h3><p>I flipped bits in the FPGA's own configuration while it ran. It repaired 198, and the other 53 did no harm. Every image stayed exact.</p></figcaption>
           <div class="dots" id="dots" aria-hidden="true"></div>
-          <ul class="key dark"><li><i class="c1"></i>198 repaired</li><li><i class="c3"></i>53 in masked or unused bits</li></ul>
+          <ul class="key round"><li><i class="fix"></i>198 repaired</li><li><i class="c3"></i>53 in masked or unused bits</li></ul>
           <p class="after">Still open: in simulation, 22.5% of flips in the unprotected datapath registers changed an image without warning. The report covers what that costs.</p>
         </figure>
       </div>
@@ -171,7 +171,7 @@
     </section>
 
     <section class="band contact" id="contact">
-      <h2>Hiring for FPGA, RTL or verification?</h2>
+      <h2>Hiring for FPGA, RTL or&nbsp;verification?</h2>
       <p>I'm an M.Tech VLSI student in India, open to internships, full-time roles and collaborations.</p>
       <p class="actions">
         <a class="btn solid" href="https://www.linkedin.com/in/shubham-draveriya" target="_blank" rel="noreferrer">Message me on LinkedIn</a>
