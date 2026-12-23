@@ -10,15 +10,15 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Five-stage RV32I core by Shubham Draveriya" />
   <meta property="og:description" content="Step through a real simulation of a five-stage RV32I core, cycle by cycle." />
-  <meta name="theme-color" content="#dcdde1" />
+  <meta name="theme-color" content="#050506" />
   <link rel="icon" href="images/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" />
-  <link rel="stylesheet" href="assets/css/main.css" />
-  <link rel="stylesheet" href="assets/css/switch.css" />
+  <link rel="stylesheet" href="assets/css/main.css?v=2" />
+  <link rel="stylesheet" href="assets/css/switch.css?v=2" />
   <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
-  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/site.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#core">Skip to content</a>
@@ -31,6 +31,7 @@
     </div>
     <nav aria-label="Pages">
       <a href="#core">The core</a>
+      <a href="#bench">On the bench</a>
     </nav>
     <a class="btn small" href="https://drive.google.com/file/d/1e9Pp6eI2Jy77L3aIGjsXdL-Me41j0Ima/view?usp=drive_link" target="_blank" rel="noreferrer">Resume</a>
   </header>
@@ -47,7 +48,7 @@
       <div class="step hero">
         <div class="copy">
           <h1>A RISC&#8209;V core in Verilog</h1>
-          <p class="lede">Five pipeline stages, with forwarding, stalls and branch flushes. Take the chip apart, then step through a real simulation.</p>
+          <p class="lede">Five pipeline stages, with forwarding, stalls and branch flushes. Scroll to go inside it.</p>
           <p class="actions">
             <a class="btn solid" href="#core">Step through my core</a>
             <a class="btn" href="https://github.com/shubhamdraveriya/RISC-V" target="_blank" rel="noreferrer">Source</a>
@@ -63,15 +64,29 @@
       </div>
       <div class="step">
         <div class="copy">
-          <h2>Every block is a Verilog module</h2>
-          <p>The core is split across 16 files. The main ones are marked on the die, from instruction memory to the unit that forwards results between stages.</p>
-          <p class="note">Block sizes are illustrative.</p>
+          <h2>Every block is code I wrote</h2>
+          <p>The core is 1,075 lines of Verilog in 16 files. Eight of them are standing over their blocks here, scrolling from first line to last.</p>
+          <p class="note">The code is the real source. Block sizes are illustrative.</p>
         </div>
       </div>
       <div class="step">
         <div class="copy">
           <h2>Then come the wires</h2>
           <p>Copper layers route in alternating directions and connect through vias. A signal has one clock period to make the trip, which is why pipeline stages exist.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="copy">
+          <h2>Five instructions at once</h2>
+          <p>These are the real 32&#8209;bit words of a Fibonacci program. On every clock edge, each one crosses a register into the next stage. That gets 34 instructions done in 38 cycles.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="copy">
+          <h2>Results skip the queue</h2>
+          <p>The next instruction can't wait for the register file, so my forwarding unit hands it the result directly, shown in blue. That happens in 31 of the 38 cycles.</p>
+          <p class="fibs" id="fibs" aria-label="Fibonacci numbers the program computes: 1, 2, 3, 5, 8, 13, 21, 34, 55, 89"></p>
+          <p class="actions"><a class="btn solid" href="#core">Step through it yourself</a></p>
         </div>
       </div>
     </section>

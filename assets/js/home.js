@@ -26,7 +26,7 @@ const near = (el, fn, margin = "600px") => {
   addEventListener("scroll", fade, { passive: true });
   addEventListener("resize", fade);
   fade();
-  import("./orbit.js?v=3").then((m) => m.mount({ canvas: $("orbit"), progress, reduce })).catch((e) => console.warn("3D scene unavailable:", e));
+  import("./orbit.js?v=4").then((m) => m.mount({ canvas: $("orbit"), progress, reduce })).catch((e) => console.warn("3D scene unavailable:", e));
 }
 
 // ---------- Scene data, decoded in a worker ----------

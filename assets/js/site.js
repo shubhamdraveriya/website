@@ -9,16 +9,15 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const copies = [...stage.querySelectorAll(".copy")];
   const progress = () => (scrollY - stage.offsetTop + 64) / (stage.offsetHeight / copies.length);
 
-  // On narrow screens the copy sits below the chip, so scrolling it would drag it across the model.
-  // There it stays put and each step fades into the next while the chip moves.
-  const narrow = matchMedia("(max-width: 859px)");
+  // The copy holds still and cross-fades, so it never slides over the scene.
+  const roomy = matchMedia("(min-height: 520px)");
   const root = document.documentElement;
   const fade = () => {
-    const pin = narrow.matches && !root.classList.contains("no-scene");
+    const pin = roomy.matches && !root.classList.contains("no-scene");
     root.classList.toggle("pinned", pin);
     const p = Math.max(0, Math.min(copies.length - 1, progress()));
     copies.forEach((el, i) => {
-      const o = pin ? Math.max(0, Math.min(1, (0.46 - Math.abs(p - i)) / 0.26)) : 1;
+      const o = pin ? Math.max(0, Math.min(1, (0.46 - Math.abs(p - i)) / 0.2)) : 1;
       el.style.opacity = o;
       el.style.visibility = o ? "" : "hidden";
     });
@@ -26,14 +25,26 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   addEventListener("scroll", fade, { passive: true });
   addEventListener("resize", fade);
   fade();
+  // Each sum lights up in the cycle where the recorded run writes it to x4.
+  const sums = programs.fib.cycles.flatMap((c, i) => (c.wb && c.wb[0] === 4 ? [[i, c.wb[1]]] : []));
+  $("fibs").innerHTML = sums.map(([, v]) => `<span>${v}</span>`).join(" ");
+  const count = (n, over) => [...$("fibs").children].forEach((el, i) => {
+    el.classList.toggle("on", over || n >= sums[i][0]);
+    el.classList.toggle("new", !over && n === sums[i][0]);
+  });
   const start = async () => {
     try {
       // The die and lid are drawn with these faces, so wait a moment for them.
       const faces = Promise.all(['800 40px Archivo', '600 40px "Martian Mono"'].map((f) => document.fonts.load(f)));
       await Promise.race([faces, new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
-      const { mount, BLOCKS } = await import("./scene.js");
-      $("tags").replaceChildren(...BLOCKS.map((b) => Object.assign(document.createElement("span"), { textContent: b.file })));
-      mount({ canvas: $("chip"), labels: $("tags"), progress, reduce });
+      const { mount, BLOCKS } = await import("./scene.js?v=2");
+      const tag = (textContent, className) => Object.assign(document.createElement("span"), { textContent, className });
+      $("tags").replaceChildren(
+        ...BLOCKS.map((b) => tag(b.file, "file")),
+        ...["Fetch", "Decode", "Execute", "Memory", "Writeback"].map((n) => tag(n, "stagename")),
+        tag("", "asm"), tag("", "value"), tag("", "value"),
+      );
+      mount({ canvas: $("chip"), labels: $("tags"), progress, reduce, onCycle: count });
     } catch (err) {
       console.warn("3D scene unavailable:", err);
       root.classList.add("no-scene");
